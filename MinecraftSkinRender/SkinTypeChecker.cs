@@ -56,7 +56,7 @@ public static class SkinTypeChecker
     /// <param name="h"></param>
     /// <param name="color"></param>
     /// <returns></returns>
-    private static bool Check(this SKBitmap image, int x, int y, int w, int h, params SKColor[] color)
+    private static bool Check(this SKBitmap image, int x, int y, int w, int h, params ReadOnlySpan<SKColor> color)
     {
         for (int wi = 0; wi < w; wi++)
         {
