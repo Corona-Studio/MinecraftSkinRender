@@ -71,7 +71,7 @@ public partial class SkinRenderVulkan
             Size = size,
         };
 
-        vk!.CmdCopyBuffer(commandBuffer, srcBuffer, dstBuffer, 1, ref copyRegion);
+        vk.CmdCopyBuffer(commandBuffer, srcBuffer, dstBuffer, 1, ref copyRegion);
 
         EndSingleTimeCommands(commandBuffer, commandPool, queue);
     }
@@ -90,7 +90,7 @@ public partial class SkinRenderVulkan
         }
     }
 
-    private unsafe void DeleteVertexBuffer()
+    private void DeleteVertexBuffer()
     {
         DeleteVertexBufferPart(draw.Head);
         DeleteVertexBufferPart(draw.Body);
@@ -132,7 +132,7 @@ public partial class SkinRenderVulkan
         vk.FreeMemory(_device, stagingBufferMemory, null);
     }
 
-    private unsafe void CreateVertexBuffer(CommandPool commandPool, Queue queue)
+    private void CreateVertexBuffer(CommandPool commandPool, Queue queue)
     {
         CreateVertexBufferPart(model.Head, draw.Head, commandPool, queue);
         CreateVertexBufferPart(model.Body, draw.Body, commandPool, queue);
@@ -158,9 +158,9 @@ public partial class SkinRenderVulkan
         CreateBuffer(bufferSize, BufferUsageFlags.TransferSrcBit, MemoryPropertyFlags.HostVisibleBit | MemoryPropertyFlags.HostCoherentBit, ref stagingBuffer, ref stagingBufferMemory);
 
         void* data;
-        vk!.MapMemory(_device, stagingBufferMemory, 0, bufferSize, 0, &data);
+        vk.MapMemory(_device, stagingBufferMemory, 0, bufferSize, 0, &data);
         part.Indices.AsSpan().CopyTo(new Span<ushort>(data, part.Indices.Length));
-        vk!.UnmapMemory(_device, stagingBufferMemory);
+        vk.UnmapMemory(_device, stagingBufferMemory);
 
         CreateBuffer(bufferSize, BufferUsageFlags.TransferDstBit | BufferUsageFlags.IndexBufferBit, MemoryPropertyFlags.DeviceLocalBit, ref draw.IndexBuffer, ref draw.IndexBufferMemory);
 
@@ -201,7 +201,7 @@ public partial class SkinRenderVulkan
         }
     }
 
-    private unsafe void DeleteIndexBuffer()
+    private void DeleteIndexBuffer()
     {
         DeleteIndexBufferPart(draw.Head);
         DeleteIndexBufferPart(draw.Body);
@@ -220,10 +220,10 @@ public partial class SkinRenderVulkan
 
     protected unsafe void DeleteUniformBuffers()
     {
-        for (int i = 0; i < UniformBuffers!.Length; i++)
+        for (int i = 0; i < UniformBuffers.Length; i++)
         {
-            vk.DestroyBuffer(_device, UniformBuffers![i], null);
-            vk.FreeMemory(_device, UniformBuffersMemory![i], null);
+            vk.DestroyBuffer(_device, UniformBuffers[i], null);
+            vk.FreeMemory(_device, UniformBuffersMemory[i], null);
         }
     }
 
@@ -309,7 +309,7 @@ public partial class SkinRenderVulkan
         System.Buffer.MemoryCopy(ptr1, ptr, UniformDynamicAlignment, UniformDynamicAlignment);
     }
 
-    private unsafe void UpdateUboState()
+    private void UpdateUboState()
     {
         var model = GetMatrix4(ModelPartType.Model);
         var view = GetMatrix4(ModelPartType.View);

@@ -13,7 +13,7 @@ public partial class SkinRenderOpenGL
         _textureCape = gl.GenTexture();
     }
 
-    private unsafe void LoadTex(SKBitmap image, int tex)
+    private void LoadTex(SKBitmap image, int tex)
     {
         gl.ActiveTexture(gl.GL_TEXTURE0);
 

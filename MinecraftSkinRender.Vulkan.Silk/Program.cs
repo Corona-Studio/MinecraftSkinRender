@@ -31,7 +31,7 @@ internal class Program
             FramesPerSecond = 60
         };
 
-        _window = Window.Create(options)!;
+        _window = Window.Create(options);
         _window.Initialize();
 
         if (_window.VkSurface is null)

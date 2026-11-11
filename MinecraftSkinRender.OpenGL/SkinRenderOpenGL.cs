@@ -4,7 +4,7 @@ namespace MinecraftSkinRender.OpenGL;
 
 public partial class SkinRenderOpenGL(OpenGLApi gl) : SkinRender
 {
-    private bool _init = false;
+    private bool _init;
 
     private int _width, _height;
 
@@ -16,7 +16,7 @@ public partial class SkinRenderOpenGL(OpenGLApi gl) : SkinRender
     /// <summary>
     /// opengl初始化
     /// </summary>
-    public unsafe void OpenGlInit()
+    public void OpenGlInit()
     {
         if (_init)
         {
@@ -312,7 +312,7 @@ public partial class SkinRenderOpenGL(OpenGLApi gl) : SkinRender
     /// <summary>
     /// opengl清理
     /// </summary>
-    public unsafe void OpenGlDeinit()
+    public void OpenGlDeinit()
     {
         _skina.Close();
 

@@ -101,7 +101,7 @@ public partial class SkinRenderOpenGL
         gl.BindVertexArray(0);
     }
 
-    private unsafe void LoadModel()
+    private void LoadModel()
     {
         var normal = Steve3DModel.GetSteve(_skinType);
         var top = Steve3DModel.GetSteveTop(_skinType);

@@ -46,29 +46,31 @@ public static class SkinTypeChecker
             && image.Check(46 * scale, 52 * scale, 2 * scale, 12 * scale, SKColors.Transparent, SKColors.Empty);
     }
 
-    /// <summary>
-    /// 检查颜色
-    /// </summary>
-    /// <param name="image">图片</param>
-    /// <param name="x"></param>
-    /// <param name="y"></param>
-    /// <param name="w"></param>
-    /// <param name="h"></param>
-    /// <param name="color"></param>
-    /// <returns></returns>
-    private static bool Check(this SKBitmap image, int x, int y, int w, int h, params ReadOnlySpan<SKColor> color)
+    extension(SKBitmap image)
     {
-        for (int wi = 0; wi < w; wi++)
+        /// <summary>
+        /// 检查颜色
+        /// </summary>
+        /// <param name="x"></param>
+        /// <param name="y"></param>
+        /// <param name="w"></param>
+        /// <param name="h"></param>
+        /// <param name="color"></param>
+        /// <returns></returns>
+        private bool Check(int x, int y, int w, int h, params ReadOnlySpan<SKColor> color)
         {
-            for (int hi = 0; hi < h; hi++)
+            for (int wi = 0; wi < w; wi++)
             {
-                if (color.Contains(image.GetPixel(x + wi, y + hi)))
+                for (int hi = 0; hi < h; hi++)
                 {
-                    return true;
+                    if (color.Contains(image.GetPixel(x + wi, y + hi)))
+                    {
+                        return true;
+                    }
                 }
             }
-        }
 
-        return false;
+            return false;
+        }
     }
 }

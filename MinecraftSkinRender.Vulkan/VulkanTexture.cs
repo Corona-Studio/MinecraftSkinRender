@@ -18,7 +18,7 @@ public partial class SkinRenderVulkan
 
         fixed (Buffer* bufferPtr = &buffer)
         {
-            if (vk!.CreateBuffer(_device, ref bufferInfo, null, bufferPtr) != Result.Success)
+            if (vk.CreateBuffer(_device, ref bufferInfo, null, bufferPtr) != Result.Success)
             {
                 throw new Exception("failed to create vertex buffer!");
             }
@@ -36,7 +36,7 @@ public partial class SkinRenderVulkan
 
         fixed (DeviceMemory* bufferMemoryPtr = &bufferMemory)
         {
-            if (vk!.AllocateMemory(_device, ref allocateInfo, null, bufferMemoryPtr) != Result.Success)
+            if (vk.AllocateMemory(_device, ref allocateInfo, null, bufferMemoryPtr) != Result.Success)
             {
                 throw new Exception("failed to allocate vertex buffer memory!");
             }

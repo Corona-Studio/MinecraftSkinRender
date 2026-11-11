@@ -76,13 +76,13 @@ public partial class SkinRenderVulkan
 
         fixed (Image* imagePtr = &image)
         {
-            if (vk!.CreateImage(_device, ref imageInfo, null, imagePtr) != Result.Success)
+            if (vk.CreateImage(_device, ref imageInfo, null, imagePtr) != Result.Success)
             {
                 throw new Exception("failed to create image!");
             }
         }
 
-        vk!.GetImageMemoryRequirements(_device, image, out MemoryRequirements memRequirements);
+        vk.GetImageMemoryRequirements(_device, image, out MemoryRequirements memRequirements);
 
         MemoryAllocateInfo allocInfo = new()
         {
@@ -93,12 +93,12 @@ public partial class SkinRenderVulkan
 
         fixed (DeviceMemory* imageMemoryPtr = &imageMemory)
         {
-            if (vk!.AllocateMemory(_device, ref allocInfo, null, imageMemoryPtr) != Result.Success)
+            if (vk.AllocateMemory(_device, ref allocInfo, null, imageMemoryPtr) != Result.Success)
             {
                 throw new Exception("failed to allocate image memory!");
             }
         }
 
-        vk!.BindImageMemory(_device, image, imageMemory, 0);
+        vk.BindImageMemory(_device, image, imageMemory, 0);
     }
 }

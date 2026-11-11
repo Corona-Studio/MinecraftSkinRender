@@ -7,9 +7,9 @@ namespace MinecraftSkinRender;
 /// </summary>
 public class SkinAnimation
 {
-    private int _frame = 0;
-    private double count = 0;
-    private bool _close = false;
+    private int _frame;
+    private double count;
+    private bool _close;
 
     public bool Run { get; set; }
     public SkinType SkinType { get; set; }

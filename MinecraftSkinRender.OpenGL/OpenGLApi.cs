@@ -5,8 +5,8 @@
 /// </summary>
 public abstract class OpenGLApi
 {
-    public readonly int GL_FALSE = 0;
-    public readonly int GL_ZERO = 0;
+    public readonly int GL_FALSE;
+    public readonly int GL_ZERO;
     public readonly int GL_ONE = 1;
     public readonly int GL_TRIANGLES = 0x0004;
     public readonly int GL_TRIANGLE_STRIP = 0x0005;
@@ -103,7 +103,7 @@ public abstract class OpenGLApi
     public abstract int GetAttribLocation(int index, string attr);
     public abstract int GetUniformLocation(int index, string uni);
     public abstract void Uniform1i(int index, int data);
-    public abstract unsafe void VertexAttribPointer(int index, int length, int type, bool b, int size, nint arr);
+    public abstract void VertexAttribPointer(int index, int length, int type, bool b, int size, nint arr);
     public abstract unsafe void UniformMatrix4fv(int index, int length, bool b, float* data);
     public abstract int CreateProgram();
     public abstract void AttachShader(int a, int b);
@@ -112,12 +112,12 @@ public abstract class OpenGLApi
     public abstract int CreateShader(int type);
     public abstract void ShaderSource(int a, string source);
     public abstract void CompileShader(int index);
-    public abstract unsafe void GetShaderiv(int index, int type, out int data);
+    public abstract void GetShaderiv(int index, int type, out int data);
     public abstract void GetShaderInfoLog(int index, out string log);
     public abstract void LinkProgram(int index);
-    public abstract unsafe void GetProgramiv(int index, int type, out int length);
-    public abstract unsafe void GetProgramInfoLog(int index, out string log);
-    public abstract unsafe void DrawElements(int type, int count, int type1, nint arry);
+    public abstract void GetProgramiv(int index, int type, out int length);
+    public abstract void GetProgramInfoLog(int index, out string log);
+    public abstract void DrawElements(int type, int count, int type1, nint arry);
     public abstract void BindFramebuffer(int type, int data);
     public abstract int GenTexture();
     public abstract void TexImage2D(int type, int a, int type1, int w, int h, int size, int type2, int type3, nint data);

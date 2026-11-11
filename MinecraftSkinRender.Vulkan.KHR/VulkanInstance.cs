@@ -2,14 +2,16 @@
 using Silk.NET.Core;
 using Silk.NET.Core.Native;
 using Silk.NET.Vulkan;
+#if DEBUG
 using Silk.NET.Vulkan.Extensions.EXT;
+#endif
 using Silk.NET.Vulkan.Extensions.KHR; // 添加这个命名空间
 
 namespace MinecraftSkinRender.Vulkan.KHR;
 
 public partial class SkinRenderVulkanKHR
 {
-    private unsafe string[] GetRequiredExtensions()
+    private string[] GetRequiredExtensions()
     {
         // 获取基础扩展
         var baseExtensions = ivk.GetRequiredExtensions().ToList();
@@ -22,9 +24,7 @@ public partial class SkinRenderVulkanKHR
         // 添加 macOS 表面扩展（如果需要）
         // 检查是否已经有表面扩展，如果没有则添加
         bool hasSurfaceExt = baseExtensions.Any(ext =>
-            ext == KhrSurface.ExtensionName ||
-            ext == "VK_MVK_macos_surface" ||
-            ext == "VK_EXT_metal_surface");
+            ext is KhrSurface.ExtensionName or "VK_MVK_macos_surface" or "VK_EXT_metal_surface");
 
         if (!hasSurfaceExt)
         {
@@ -33,24 +33,23 @@ public partial class SkinRenderVulkanKHR
         }
 
 #if DEBUG
-        if (EnableValidationLayers)
+        if (!baseExtensions.Contains(ExtDebugUtils.ExtensionName))
         {
-            if (!baseExtensions.Contains(ExtDebugUtils.ExtensionName))
-            {
-                baseExtensions.Add(ExtDebugUtils.ExtensionName);
-            }
+            baseExtensions.Add(ExtDebugUtils.ExtensionName);
         }
 #endif
 
-        return baseExtensions.ToArray();
+        return [.. baseExtensions];
     }
 
     private unsafe void CreateInstance()
     {
-        if (EnableValidationLayers && !CheckValidationLayerSupport())
+#if DEBUG
+        if (!CheckValidationLayerSupport())
         {
             throw new Exception("validation layers requested, but not available!");
         }
+#endif
 
         ApplicationInfo appInfo = new()
         {

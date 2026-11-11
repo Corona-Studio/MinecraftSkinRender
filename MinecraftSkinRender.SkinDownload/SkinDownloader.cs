@@ -18,6 +18,7 @@ public static class SkinDownloader
             if (res1 == null)
             {
                 Console.WriteLine("No skin data");
+                return;
             }
 
             TexturesObj? obj = null;
@@ -40,13 +41,13 @@ public static class SkinDownloader
 
             if (obj.Textures.Skin.Url != null)
             {
-                var data = await MinecraftAPI.Client.GetByteArrayAsync(obj!.Textures.Skin.Url);
+                var data = await MinecraftAPI.Client.GetByteArrayAsync(obj.Textures.Skin.Url);
                 File.WriteAllBytes("skin.png", data);
             }
 
             if (obj.Textures.Cape.Url != null)
             {
-                var data = await MinecraftAPI.Client.GetByteArrayAsync(obj!.Textures.Cape.Url);
+                var data = await MinecraftAPI.Client.GetByteArrayAsync(obj.Textures.Cape.Url);
                 File.WriteAllBytes("cape.png", data);
             }
         }

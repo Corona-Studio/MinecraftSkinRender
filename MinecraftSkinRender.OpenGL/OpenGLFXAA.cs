@@ -315,7 +315,7 @@ void main(void)
         gl.UseProgram(0);
     }
 
-    private unsafe void InitFXAA()
+    private void InitFXAA()
     {
         ShaderFXAA();
         VAOFXAA();

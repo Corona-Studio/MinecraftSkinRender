@@ -3,8 +3,9 @@ using Buffer = Silk.NET.Vulkan.Buffer;
 
 namespace MinecraftSkinRender.Vulkan;
 
-public partial class SkinRenderVulkan(Vk vk) : SkinRender
+public partial class SkinRenderVulkan(Vk vulkan) : SkinRender
 {
+    protected readonly Vk vk = vulkan;
     protected uint _width, _height;
 
     public const int PartCount = 13;
@@ -40,7 +41,7 @@ public partial class SkinRenderVulkan(Vk vk) : SkinRender
     protected DescriptorPool DescriptorPool;
     protected DescriptorSet[] DescriptorSets;
 
-    protected bool frameBufferResized = false;
+    protected bool frameBufferResized;
 
     protected readonly SkinModel model = new();
     protected readonly SkinDraw draw = new();
@@ -59,7 +60,7 @@ public partial class SkinRenderVulkan(Vk vk) : SkinRender
         CreateDescriptorSets(length);
     }
 
-    public unsafe void SkinRender(uint imageIndex, int length, CommandPool commandPool, Queue queue)
+    public void SkinRender(uint imageIndex, int length, CommandPool commandPool, Queue queue)
     {
         if (!HaveSkin)
         {

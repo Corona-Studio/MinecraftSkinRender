@@ -1,12 +1,14 @@
 ﻿using System.Runtime.InteropServices;
 using Silk.NET.Vulkan;
+#if DEBUG
 using Silk.NET.Vulkan.Extensions.EXT;
+#endif
 using Silk.NET.Vulkan.Extensions.KHR;
 using Semaphore = Silk.NET.Vulkan.Semaphore;
 
 namespace MinecraftSkinRender.Vulkan.KHR;
 
-public partial class SkinRenderVulkanKHR(Vk vk, IVulkanApi ivk) : SkinRenderVulkan(vk)
+public partial class SkinRenderVulkanKHR(Vk vulkan, IVulkanApi ivk) : SkinRenderVulkan(vulkan)
 {
     public const int MAX_FRAMES_IN_FLIGHT = 2;
 
@@ -53,16 +55,18 @@ public partial class SkinRenderVulkanKHR(Vk vk, IVulkanApi ivk) : SkinRenderVulk
 
     private Instance _instance;
 
+#if DEBUG
     private ExtDebugUtils? debugUtils;
     private DebugUtilsMessengerEXT debugMessenger;
+#endif
 
     private Semaphore[] imageAvailableSemaphores;
     private Semaphore[] renderFinishedSemaphores;
     private Fence[] inFlightFences;
     private Fence[] imagesInFlight;
-    private int currentFrame = 0;
+    private int currentFrame;
 
-    public unsafe void VulkanInit()
+    public void VulkanInit()
     {
         CreateInstance();
         SetupDebugMessenger();
@@ -94,7 +98,7 @@ public partial class SkinRenderVulkanKHR(Vk vk, IVulkanApi ivk) : SkinRenderVulk
         {
             vk.DestroySemaphore(_device, renderFinishedSemaphores[i], null);
             vk.DestroySemaphore(_device, imageAvailableSemaphores[i], null);
-            vk.DestroyFence(_device, inFlightFences![i], null);
+            vk.DestroyFence(_device, inFlightFences[i], null);
         }
 
         vk.DestroyCommandPool(_device, commandPool, null);
@@ -102,17 +106,14 @@ public partial class SkinRenderVulkanKHR(Vk vk, IVulkanApi ivk) : SkinRenderVulk
         SkinDeinit();
 
 #if DEBUG
-        if (EnableValidationLayers)
-        {
-            //DestroyDebugUtilsMessenger equivilant to method DestroyDebugUtilsMessengerEXT from original tutorial.
-            debugUtils!.DestroyDebugUtilsMessenger(_instance, debugMessenger, null);
-        }
+        //DestroyDebugUtilsMessenger equivilant to method DestroyDebugUtilsMessengerEXT from original tutorial.
+        debugUtils!.DestroyDebugUtilsMessenger(_instance, debugMessenger, null);
 #endif
         khrSurface!.DestroySurface(_instance, surface, null);
         vk.DestroyInstance(_instance, null);
     }
 
-    private unsafe void CreateSurface()
+    private void CreateSurface()
     {
         if (!vk.TryGetInstanceExtension<KhrSurface>(_instance, out khrSurface))
         {
@@ -122,20 +123,21 @@ public partial class SkinRenderVulkanKHR(Vk vk, IVulkanApi ivk) : SkinRenderVulk
         surface = ivk.CreateSurface(_instance);
     }
 
-    private unsafe void SetupDebugMessenger()
+    private void SetupDebugMessenger()
     {
 #if DEBUG
-        if (!EnableValidationLayers) return;
-
-        //TryGetInstanceExtension equivilant to method CreateDebugUtilsMessengerEXT from original tutorial.
-        if (!vk!.TryGetInstanceExtension(_instance, out debugUtils)) return;
-
-        DebugUtilsMessengerCreateInfoEXT createInfo = new();
-        PopulateDebugMessengerCreateInfo(ref createInfo);
-
-        if (debugUtils!.CreateDebugUtilsMessenger(_instance, in createInfo, null, out debugMessenger) != Result.Success)
+        unsafe
         {
-            throw new Exception("failed to set up debug messenger!");
+            //TryGetInstanceExtension equivilant to method CreateDebugUtilsMessengerEXT from original tutorial.
+            if (!vk.TryGetInstanceExtension(_instance, out debugUtils)) return;
+
+            DebugUtilsMessengerCreateInfoEXT createInfo = new();
+            PopulateDebugMessengerCreateInfo(ref createInfo);
+
+            if (debugUtils!.CreateDebugUtilsMessenger(_instance, in createInfo, null, out debugMessenger) != Result.Success)
+            {
+                throw new Exception("failed to set up debug messenger!");
+            }
         }
 #endif
     }
@@ -201,20 +203,20 @@ public partial class SkinRenderVulkanKHR(Vk vk, IVulkanApi ivk) : SkinRenderVulk
         vk.WaitForFences(_device, 1, ref inFlightFences[currentFrame], true, ulong.MaxValue);
 
         uint imageIndex = 0;
-        var result = khrSwapChain!.AcquireNextImage(_device, swapChain, ulong.MaxValue,
-            imageAvailableSemaphores![currentFrame], default, ref imageIndex);
+        var result = khrSwapChain.AcquireNextImage(_device, swapChain, ulong.MaxValue,
+            imageAvailableSemaphores[currentFrame], default, ref imageIndex);
 
         if (result == Result.ErrorOutOfDateKhr)
         {
             RecreateSwapChain();
             return;
         }
-        else if (result != Result.Success && result != Result.SuboptimalKhr)
+        else if (result is not Result.Success and not Result.SuboptimalKhr)
         {
             throw new Exception("failed to acquire swap chain image!");
         }
 
-        if (imagesInFlight![imageIndex].Handle != default)
+        if (imagesInFlight[imageIndex].Handle != default)
         {
             vk.WaitForFences(_device, 1, ref imagesInFlight[imageIndex], true, ulong.MaxValue);
         }
@@ -240,7 +242,7 @@ public partial class SkinRenderVulkanKHR(Vk vk, IVulkanApi ivk) : SkinRenderVulk
             PCommandBuffers = &buffer
         };
 
-        var signalSemaphores = stackalloc[] { renderFinishedSemaphores![currentFrame] };
+        var signalSemaphores = stackalloc[] { renderFinishedSemaphores[currentFrame] };
         submitInfo = submitInfo with
         {
             SignalSemaphoreCount = 1,
@@ -294,7 +296,7 @@ public partial class SkinRenderVulkanKHR(Vk vk, IVulkanApi ivk) : SkinRenderVulk
 
     private void CreateImageViews()
     {
-        swapChainImageViews = new ImageView[swapChainImages!.Length];
+        swapChainImageViews = new ImageView[swapChainImages.Length];
 
         for (int i = 0; i < swapChainImages.Length; i++)
         {
@@ -381,7 +383,7 @@ public partial class SkinRenderVulkanKHR(Vk vk, IVulkanApi ivk) : SkinRenderVulk
 
     private unsafe void CreateFramebuffers()
     {
-        swapChainFramebuffers = new Framebuffer[swapChainImageViews!.Length];
+        swapChainFramebuffers = new Framebuffer[swapChainImageViews.Length];
 
         for (int i = 0; i < swapChainImageViews.Length; i++)
         {
@@ -413,7 +415,7 @@ public partial class SkinRenderVulkanKHR(Vk vk, IVulkanApi ivk) : SkinRenderVulk
         imageAvailableSemaphores = new Semaphore[MAX_FRAMES_IN_FLIGHT];
         renderFinishedSemaphores = new Semaphore[MAX_FRAMES_IN_FLIGHT];
         inFlightFences = new Fence[MAX_FRAMES_IN_FLIGHT];
-        imagesInFlight = new Fence[swapChainImages!.Length];
+        imagesInFlight = new Fence[swapChainImages.Length];
 
         SemaphoreCreateInfo semaphoreInfo = new()
         {

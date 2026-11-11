@@ -25,7 +25,7 @@ internal class Program
         });
 
         // Declare some variables
-        GL gl = null;
+        GL? gl = null;
         SkinRenderOpenGL? skin = null;
 
         // Our loading function

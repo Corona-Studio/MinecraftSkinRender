@@ -4,7 +4,7 @@ namespace MinecraftSkinRender.Vulkan.KHR;
 
 public partial class SkinRenderVulkanKHR
 {
-    private static unsafe SurfaceFormatKHR ChooseSwapSurfaceFormat(IReadOnlyList<SurfaceFormatKHR> availableFormats)
+    private static SurfaceFormatKHR ChooseSwapSurfaceFormat(IReadOnlyList<SurfaceFormatKHR> availableFormats)
     {
         foreach (var availableFormat in availableFormats)
         {
@@ -84,13 +84,13 @@ public partial class SkinRenderVulkanKHR
 
         if (khrSwapChain is null)
         {
-            if (!vk!.TryGetDeviceExtension(_instance, _device, out khrSwapChain))
+            if (!vk.TryGetDeviceExtension(_instance, _device, out khrSwapChain))
             {
                 throw new NotSupportedException("VK_KHR_swapchain extension not found.");
             }
         }
 
-        if (khrSwapChain!.CreateSwapchain(_device, ref creatInfo, null, out swapChain) != Result.Success)
+        if (khrSwapChain.CreateSwapchain(_device, ref creatInfo, null, out swapChain) != Result.Success)
         {
             throw new Exception("failed to create swap chain!");
         }
@@ -161,7 +161,7 @@ public partial class SkinRenderVulkanKHR
             swapChainAdequate = swapChainSupport.Formats.Length != 0 && swapChainSupport.PresentModes.Length != 0;
         }
 
-        vk!.GetPhysicalDeviceFeatures(device, out PhysicalDeviceFeatures supportedFeatures);
+        vk.GetPhysicalDeviceFeatures(device, out PhysicalDeviceFeatures supportedFeatures);
 
         return indices.IsComplete() && extensionsSupported && swapChainAdequate && supportedFeatures.SamplerAnisotropy;
     }
@@ -193,7 +193,7 @@ public partial class SkinRenderVulkanKHR
         vk.DestroyImage(_device, depthImage, null);
         vk.FreeMemory(_device, depthImageMemory, null);
 
-        foreach (var framebuffer in swapChainFramebuffers!)
+        foreach (var framebuffer in swapChainFramebuffers)
         {
             vk.DestroyFramebuffer(_device, framebuffer, null);
         }
@@ -204,12 +204,12 @@ public partial class SkinRenderVulkanKHR
 
         vk.DestroyRenderPass(_device, renderPass, null);
 
-        foreach (var imageView in swapChainImageViews!)
+        foreach (var imageView in swapChainImageViews)
         {
             vk.DestroyImageView(_device, imageView, null);
         }
 
-        khrSwapChain!.DestroySwapchain(_device, swapChain, null);
+        khrSwapChain.DestroySwapchain(_device, swapChain, null);
 
         DeleteUniformBuffers();
         DeleteDescriptorPool();
@@ -225,7 +225,7 @@ public partial class SkinRenderVulkanKHR
     {
         foreach (var format in candidates)
         {
-            vk!.GetPhysicalDeviceFormatProperties(_physicalDevice, format, out var props);
+            vk.GetPhysicalDeviceFormatProperties(_physicalDevice, format, out var props);
 
             if (tiling == ImageTiling.Linear && (props.LinearTilingFeatures & features) == features)
             {

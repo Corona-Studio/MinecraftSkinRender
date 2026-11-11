@@ -17,7 +17,7 @@ public partial class SkinRenderVulkanKHR
         var queueFamilies = new QueueFamilyProperties[queueFamilityCount];
         fixed (QueueFamilyProperties* queueFamiliesPtr = queueFamilies)
         {
-            vk!.GetPhysicalDeviceQueueFamilyProperties(device, ref queueFamilityCount, queueFamiliesPtr);
+            vk.GetPhysicalDeviceQueueFamilyProperties(device, ref queueFamilityCount, queueFamiliesPtr);
         }
 
 
@@ -88,7 +88,7 @@ public partial class SkinRenderVulkanKHR
         var indices = FindQueueFamilies(_physicalDevice);
 
         var uniqueQueueFamilies = new[] { indices.GraphicsFamily!.Value, indices.PresentFamily!.Value };
-        uniqueQueueFamilies = uniqueQueueFamilies.Distinct().ToArray();
+        uniqueQueueFamilies = [.. uniqueQueueFamilies.Distinct()];
 
         using var mem = GlobalMemory.Allocate(uniqueQueueFamilies.Length * sizeof(DeviceQueueCreateInfo));
         var queueCreateInfos = (DeviceQueueCreateInfo*)Unsafe.AsPointer(ref mem.GetPinnableReference());
@@ -124,28 +124,21 @@ public partial class SkinRenderVulkanKHR
         };
 
 #if DEBUG
-        if (EnableValidationLayers)
-        {
-            createInfo.EnabledLayerCount = (uint)validationLayers.Length;
-            createInfo.PpEnabledLayerNames = (byte**)SilkMarshal.StringArrayToPtr(validationLayers);
-        }
-        else
-        {
-            createInfo.EnabledLayerCount = 0;
-        }
+        createInfo.EnabledLayerCount = (uint)validationLayers.Length;
+        createInfo.PpEnabledLayerNames = (byte**)SilkMarshal.StringArrayToPtr(validationLayers);
+#else
+        createInfo.EnabledLayerCount = 0;
+#endif
 
-        if (vk!.CreateDevice(_physicalDevice, in createInfo, null, out _device) != Result.Success)
+        if (vk.CreateDevice(_physicalDevice, in createInfo, null, out _device) != Result.Success)
         {
             throw new Exception("failed to create logical device!");
         }
-#endif
-        vk!.GetDeviceQueue(_device, indices.GraphicsFamily!.Value, 0, out graphicsQueue);
-        vk!.GetDeviceQueue(_device, indices.PresentFamily!.Value, 0, out presentQueue);
+
+        vk.GetDeviceQueue(_device, indices.GraphicsFamily!.Value, 0, out graphicsQueue);
+        vk.GetDeviceQueue(_device, indices.PresentFamily!.Value, 0, out presentQueue);
 #if DEBUG
-        if (EnableValidationLayers)
-        {
-            SilkMarshal.Free((nint)createInfo.PpEnabledLayerNames);
-        }
+        SilkMarshal.Free((nint)createInfo.PpEnabledLayerNames);
 #endif
         SilkMarshal.Free((nint)createInfo.PpEnabledExtensionNames);
     }

@@ -239,7 +239,7 @@ public partial class SkinRenderVulkan
             CommandBufferCount = 1,
         };
 
-        vk!.AllocateCommandBuffers(_device, ref allocateInfo, out CommandBuffer commandBuffer);
+        vk.AllocateCommandBuffers(_device, ref allocateInfo, out CommandBuffer commandBuffer);
 
         CommandBufferBeginInfo beginInfo = new()
         {
@@ -247,14 +247,14 @@ public partial class SkinRenderVulkan
             Flags = CommandBufferUsageFlags.OneTimeSubmitBit,
         };
 
-        vk!.BeginCommandBuffer(commandBuffer, ref beginInfo);
+        vk.BeginCommandBuffer(commandBuffer, ref beginInfo);
 
         return commandBuffer;
     }
 
     private unsafe void EndSingleTimeCommands(CommandBuffer commandBuffer, CommandPool commandPool, Queue graphicsQueue)
     {
-        vk!.EndCommandBuffer(commandBuffer);
+        vk.EndCommandBuffer(commandBuffer);
 
         SubmitInfo submitInfo = new()
         {
