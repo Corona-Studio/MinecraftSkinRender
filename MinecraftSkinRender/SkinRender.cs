@@ -80,18 +80,10 @@ public abstract class SkinRender
     /// </summary>
     public bool Animation
     {
-        get { return _animation; }
+        get => _animation;
         set
         {
-            if (value)
-            {
-                _skina.Run = true;
-            }
-            else
-            {
-                _skina.Run = false;
-            }
-
+            _skina.Run = value;
             _animation = value;
         }
     }
@@ -397,9 +389,14 @@ public abstract class SkinRender
 
     protected Matrix4x4 GetMatrix4(ModelPartType type)
     {
+        // Preserve the public renderer's fallback for undefined numeric enum values.
+        if ((uint)type > (uint)ModelPartType.Model)
+            return Matrix4x4.Identity;
+
         var value = _skinType == SkinType.NewSlim ? 1.375f : 1.5f;
         bool enable = _animation;
 
+#pragma warning disable CS8524 // Undefined numeric values are handled above; named cases stay exhaustive.
         return type switch
         {
             ModelPartType.Head => Matrix4x4.CreateTranslation(0, CubeModel.Value, 0) *
@@ -407,6 +404,7 @@ public abstract class SkinRender
               Matrix4x4.CreateRotationX((enable ? _skina.Head.Y : HeadRotate.Y) / 360) *
               Matrix4x4.CreateRotationY((enable ? _skina.Head.Z : HeadRotate.Z) / 360) *
               Matrix4x4.CreateTranslation(0, CubeModel.Value * 1.5f, 0),
+            ModelPartType.Body => Matrix4x4.Identity,
             ModelPartType.LeftArm => Matrix4x4.CreateTranslation(CubeModel.Value / 2, -(value * CubeModel.Value), 0) *
                Matrix4x4.CreateRotationZ((enable ? _skina.Arm.X : ArmRotate.X) / 360) *
                Matrix4x4.CreateRotationX((enable ? _skina.Arm.Y : ArmRotate.Y) / 360) *
@@ -432,8 +430,8 @@ public abstract class SkinRender
             * Matrix4x4.CreateScale(_dis),
             ModelPartType.Cape => Matrix4x4.CreateTranslation(0, -2f * CubeModel.Value, -CubeModel.Value * 0.1f) *
                Matrix4x4.CreateRotationX((float)((enable ? 11.8 + _skina.Cape : 6.3) * Math.PI / 180)) *
-               Matrix4x4.CreateTranslation(0, 1.6f * CubeModel.Value, -CubeModel.Value * 0.5f),
-            _ => Matrix4x4.Identity
+               Matrix4x4.CreateTranslation(0, 1.6f * CubeModel.Value, -CubeModel.Value * 0.5f)
         };
+#pragma warning restore CS8524
     }
 }
